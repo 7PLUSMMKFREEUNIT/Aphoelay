@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="my">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>အဖိုးကြီးပေါက်စ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. CSS (Golden Glowing Theme - FINAL) --- */
+        
+         :root {
+            /* Golden Glowing Colors */
+            --color-primary: #FFD700;
+            /* Main Gold */
+            --color-secondary: #FFC300;
+            /* Brighter Gold */
+            --color-pink: #FF0073;
+            /* Contact Button အတွက် */
+            --bg-dark: #121212;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            /* Light Glass Effect */
+            --glass-border: rgba(255, 215, 0, 0.2);
+            /* Golden Border */
+            /* New: White Glow for Text (White Glowing) */
+            --white-glow: 0 0 10px #ffffff, 0 0 20px rgba(255, 255, 255, 0.9);
+            /* New: Golden Glow for Text (White Text ၏ Golden Glow) */
+            --golden-glow-text: 0 0 8px white, 0 0 20px var(--color-primary), 0 0 30px rgba(255, 215, 0, 0.8);
+            /* NEW: Loading Text အတွက် Yellow Glow */
+            --yellow-glow-text: 0 0 10px var(--color-primary), 0 0 20px var(--color-secondary), 0 0 30px rgba(255, 215, 0, 0.9);
+        }
+        
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: var(--bg-dark);
+            font-family: 'Exo 2', Arial, sans-serif;
+            color: white;
+            user-select: none;
+            width: 100%;
+            height: 100%;
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            --scale-factor: 1;
+        }
+        
+        #backgroundContainer {
+            position: absolute;
+            width: 500px;
+            height: 900px;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.5s ease-in-out;
+            z-index: 1;
+            transform: scale(var(--scale-factor));
+            transform-origin: center center;
+            filter: brightness(0.7);
+        }
+        /* NEW: Background ပေါ် Dark Gradient ထပ်ထည့်ခြင်း */
+        
+        #backgroundContainer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* ပိုမိုအားကောင်းသော radial gradient */
+            background: radial-gradient(circle at center, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.7) 100%);
+            z-index: 2;
+        }
+        
+        #gameCanvas {
+            position: relative;
+            width: 500px;
+            height: 900px;
+            z-index: 10;
+            background: transparent;
+            cursor: none;
+            transform: scale(var(--scale-factor));
+            transform-origin: center center;
+        }
+        /* --- Loading Screen: Golden Glassmorphism (Game Start) --- */
+        
+        #loadingScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            backdrop-filter: blur(8px);
+            background-color: rgba(0, 0, 0, 0.8);
+            transition: opacity 0.5s ease;
+        }
+        
+        #loadingBox {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 40px 50px;
+            text-align: center;
+            /* GOLDEN GLOW SHADOW (Golden Glowing Box) */
+            box-shadow: 0 0 50px rgba(255, 215, 0, 1.0);
+            /* Golden Border */
+            border: 3px solid var(--color-primary);
+            transform: scale(var(--scale-factor));
+            animation: pulse 1.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            to {
+                /* GOLDEN GLOW SHADOW */
+                box-shadow: 0 0 60px rgba(255, 215, 0, 1.2);
+            }
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #444;
+            /* GOLD PRIMARY COLOR */
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        /* ********** LOADING TEXT CHANGE ********** */
+        
+        #loadingText {
+            /* Yellow + Glow (Yellow/Golden စာသားကို အဖြူနောက်ခံနဲ့ Glow) */
+            color: var(--color-secondary) !important;
+            /* Yellow/Brighter Gold Color */
+            font-size: 1.2em;
+            font-weight: 900;
+            text-shadow: var(--yellow-glow-text);
+            margin-top: 30px;
+            min-height: 80px;
+            min-width: 250px;
+        }
+        /* *************************************** */
+        /* --- In-Game UI (Golden Text Glow) --- */
+        
+        #inGameUI {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 500px;
+            transform: translateX(-50%) scale(var(--scale-factor));
+            transform-origin: top center;
+            padding: 20px 25px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.4em;
+            font-weight: 900;
+            color: white;
+            text-shadow: var(--golden-glow-text);
+            z-index: 15;
+            display: none;
+        }
+        /* --- Game Over Screen (Golden Theme - Game End) --- */
+        
+        #gameOverVideoContainer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 20;
+            display: none;
+        }
+        
+        #gameOverVideoContainer iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        #gameOverScoreBox {
+            position: absolute;
+            width: 400px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(var(--scale-factor));
+            transform-origin: center center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            /* GOLD BORDER */
+            border: 3px solid var(--color-primary);
+            padding: 30px;
+            text-align: center;
+            z-index: 30;
+            /* GOLDEN GLOW SHADOW (Golden Glowing Box) */
+            box-shadow: 0 0 50px rgba(255, 215, 0, 1.0);
+            box-sizing: border-box;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        #gameOverScoreBox h2 {
+            margin: 0 0 15px 0;
+            /* White Text ကို Golden Glowing ပေးခြင်း (ပြီးဆုံးပါပြီ) */
+            color: white;
+            font-weight: 900;
+            font-size: 2.5em;
+            letter-spacing: 3px;
+            text-shadow: var(--golden-glow-text);
+        }
+        
+        #finalScore {
+            font-size: 6em;
+            font-weight: 900;
+            /* White Text ကို Golden Glowing ပေးခြင်း (226 or Score) */
+            color: white;
+            margin: 15px 0;
+            text-shadow: var(--golden-glow-text);
+        }
+        /* --- Button Styles (Start/Retry Button) --- */
+        
+        .button {
+            display: inline-block;
+            padding: 15px 30px;
+            margin: 15px 10px 0 10px;
+            /* GOLDEN GRADIENT for Start/Retry */
+            background: linear-gradient(145deg, var(--color-primary), var(--color-secondary));
+            color: var(--bg-dark);
+            text-decoration: none;
+            border: none;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 1.2em;
+            cursor: pointer;
+            /* GOLDEN SHADOW */
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            text-shadow: none;
+        }
+        
+        #startButton {
+            display: inline-block !important;
+            background: linear-gradient(145deg, var(--color-primary), var(--color-secondary)) !important;
+            box-shadow: 0 0 25px var(--color-primary);
+            color: var(--bg-dark);
+            text-shadow: none;
+        }
+        
+        .button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 25px rgba(255, 215, 0, 0.8);
+            background: linear-gradient(145deg, #FFE800, #FFC300);
+        }
+        /* ********** TRY AGAIN BUTTON (Golden Button) ********** */
+        
+        #retryButton {
+            background: linear-gradient(145deg, var(--color-primary), var(--color-secondary));
+            color: var(--bg-dark);
+            text-shadow: none;
+            border: none;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+        }
+        
+        #retryButton:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 35px rgba(255, 215, 0, 1.0);
+            background: linear-gradient(145deg, #FFE800, #FFC300);
+        }
+        /* *************************************** */
+        /* ********** CONTACT BUTTON (Golden Button - Try Again နဲ့ တူအောင် ပြောင်းလိုက်သည်) ********** */
+        
+        #contactButton {
+            background: linear-gradient(145deg, var(--color-primary), var(--color-secondary));
+            /* Golden Gradient */
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+            /* Golden Glow */
+            color: var(--bg-dark);
+            /* Dark Text */
+            text-shadow: none;
+            border: none;
+        }
+        
+        #contactButton:hover {
+            box-shadow: 0 0 35px rgba(255, 215, 0, 1.0);
+            background: linear-gradient(145deg, #FFE800, #FFC300);
+        }
+        /* *************************************** */
+    </style>
+</head>
+
+<body>
+
+    <audio id="backgroundMusic" loop src=""></audio>
+    <div id="gameOverVideoContainer">
+    </div>
+
+    <div id="gameContainer">
+
+        <div id="backgroundContainer"></div>
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="inGameUI">
+            <div id="scoreDisplay">Score: 0</div>
+            <div id="timeDisplay">0:00</div>
+        </div>
+
+        <div id="gameOverScoreBox">
+            <h2>ပြီးဆုံးပါပြီ</h2>
+            <div id="finalScore">0</div>
+            <a id="retryButton" class="button">ထပ်ကြိုးစားမယ်</a>
+            <a id="contactButton" class="button">ဆက်သွယ်ရန်</a>
+        </div>
+
+        <div id="loadingScreen">
+            <div id="loadingBox">
+                <div class="spinner"></div>
+                <div id="loadingText">လုပ်ဆောင်နေပါသည်...</div>
+                <a id="startButton" class="button">ကစားရန်</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- JavaScript Logic (မပြောင်းလဲဘဲ ထားရှိပါသည်) ---
+
+        const ASSETS = {
+            BG_IMAGE_1: 'https://i.imgur.com/76CJlGp.png',
+            BG_IMAGE_2: 'https://i.imgur.com/EY5vDOf.png',
+            BG_IMAGE_3: 'https://i.imgur.com/b7cUs59.png',
+            BG_MUSIC: 'https://www.dropbox.com/scl/fi/to0swtq9kxp2tr2bo2bz2/Luigi-Boccherini-Minuet-String-Quintet.mp3?rlkey=yoo5dzjxqk9dr1itr7ctf9r7j&st=0iodgysc&dl=1',
+            GAME_OVER_VIDEO: 'https://vimeo.com/1122555523',
+            CONTACT_US_LINK: 'http://telegram.me/Seven7PlusEntertainmentbot',
+            PLAYER_SPRITE: 'https://i.imgur.com/Hg3bAgy.png',
+            RING: 'https://i.imgur.com/Zv31cp0.png',
+            THUNDER: 'https://i.imgur.com/4MHEanw.png',
+            COIN: 'https://i.imgur.com/a2lCrdN.png',
+            FRUIT: 'https://i.imgur.com/wypv2rx.png',
+            CHICKEN: 'https://i.imgur.com/FR5vWsp.png',
+            CLOUD: 'https://i.imgur.com/JMUdf7l.png',
+            SHOE: 'https://i.imgur.com/0bPuPzs.png',
+            DINO: 'https://i.imgur.com/wzigkAb.png',
+            CAR: 'https://i.imgur.com/kYW7fZH.png',
+            AIRPLANE: 'https://i.imgur.com/EmZkFBl.png',
+            TOILET: 'https://i.imgur.com/L5vO1QT.png',
+            NUKE: 'https://i.imgur.com/PjmbkhC.png'
+        };
+
+        const LOADING_TIPS = [
+            "7PLUS WEBSITEမှ ပြုလုပ်ထားပါသည်",
+            "ဂိမ်းလေးကစားပြီး",
+            "ယူနစ်လက်ဆောင်များစွာ ရယူလိုက်ပါ",
+            "အတားဆီးတွေ ရှောင်ကစားရမယ်နော်",
+            "အချိန်များများ ကစားလေ",
+            "ယူနစ်များများရလေပဲနော်",
+            "ALL RIGHTS RESERVED TO 7PLUSMMK"
+        ];
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const GAME_WIDTH = 500;
+        const GAME_HEIGHT = 900;
+        const GAME_ASPECT_RATIO = GAME_WIDTH / GAME_HEIGHT;
+        canvas.width = GAME_WIDTH;
+        canvas.height = GAME_HEIGHT;
+
+        const gameContainerEl = document.getElementById('gameContainer');
+        const backgroundContainerEl = document.getElementById('backgroundContainer');
+        const bgMusicEl = document.getElementById('backgroundMusic');
+        const gameOverVideoContainer = document.getElementById('gameOverVideoContainer');
+        const gameOverScoreBox = document.getElementById('gameOverScoreBox');
+        const finalScoreEl = document.getElementById('finalScore');
+        const retryButton = document.getElementById('retryButton');
+        const contactButton = document.getElementById('contactButton');
+        const inGameUI = document.getElementById('inGameUI');
+        const scoreDisplayEl = document.getElementById('scoreDisplay');
+        const timeDisplayEl = document.getElementById('timeDisplay');
+
+        const loadingScreenEl = document.getElementById('loadingScreen');
+        const loadingBoxEl = document.getElementById('loadingBox');
+        const loadingTextEl = document.getElementById('loadingText');
+        const spinnerEl = document.querySelector('.spinner');
+        const startButtonEl = document.getElementById('startButton');
+
+        let player, obstacles, score, startTime, gameTimeInSeconds, gameState, lastTimeCheck, mouse;
+        let spawnPool = [],
+            imageAssets = {};
+        let spawnInterval = 2000,
+            lastSpawnTime = 0,
+            lastNukeSpawnTime = 0,
+            nukeSpawnInterval = 5000;
+        let tipInterval;
+        let watermarkString = '';
+        let vimeoIFrameEl = null;
+
+        function resizeGame() {
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const windowRatio = windowWidth / windowHeight;
+            let scaleFactor;
+
+            if (windowRatio < GAME_ASPECT_RATIO) {
+                scaleFactor = windowWidth / GAME_WIDTH;
+            } else {
+                scaleFactor = windowHeight / GAME_HEIGHT;
+            }
+            gameContainerEl.style.setProperty('--scale-factor', scaleFactor);
+        }
+
+        class Player {
+            constructor() {
+                this.width = 140;
+                this.height = 185;
+                this.x = (GAME_WIDTH / 2) - (this.width / 2);
+                this.y = GAME_HEIGHT - this.height - 50;
+                this.sprite = imageAssets.player;
+                this.lerpSpeed = 0.15;
+            }
+            update() {
+                this.x += (mouse.x - (this.width / 2) - this.x) * this.lerpSpeed;
+
+                if (this.x < 0) this.x = 0;
+                let playerAllowedRange = GAME_WIDTH - this.width;
+                if (this.x > playerAllowedRange) this.x = playerAllowedRange;
+            }
+            draw() {
+                ctx.save();
+                if (this.sprite) {
+                    ctx.drawImage(this.sprite, this.x, this.y, this.width, this.height);
+                } else {
+                    ctx.fillStyle = 'white';
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                }
+                ctx.restore();
+            }
+            move(targetX) {
+                mouse.x = targetX;
+            }
+        }
+
+        class Obstacle {
+            constructor(type, sprite) {
+                this.type = type;
+                this.sprite = sprite;
+                this.width = (type === 'nuke') ? 140 : 100;
+                this.height = (type === 'nuke') ? 140 : 100;
+                this.x = Math.random() * (GAME_WIDTH - this.width);
+                this.y = -this.height;
+                let baseSpeed = 2 + (gameTimeInSeconds / 60);
+                this.speedY = baseSpeed + Math.random() * 2;
+                this.speedX = (Math.random() - 0.5) * 3;
+                this.rotation = 0;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.1;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
+                ctx.rotate(this.rotation);
+
+                if (this.sprite) {
+                    ctx.drawImage(this.sprite, -this.width / 2, -this.height / 2, this.width, this.height);
+                } else {
+                    ctx.fillStyle = (this.type === 'nuke') ? 'red' : 'green';
+                    ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawVignette() {
+            ctx.save();
+            let centerX = GAME_WIDTH * 0.5;
+            let centerY = GAME_HEIGHT * 0.4;
+            let gradient = ctx.createRadialGradient(centerX, centerY, GAME_WIDTH * 0.3, centerX, centerY, GAME_WIDTH * 1.1);
+            gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+            gradient.addColorStop(0.5, 'rgba(0, 0, 0, 0.1)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.6)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+            ctx.restore();
+        }
+
+        function getDeviceType() {
+            const ua = navigator.userAgent;
+            if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) {
+                return "Tablet";
+            }
+            if (/Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(ua)) {
+                return "Mobile";
+            }
+            return "Desktop";
+        }
+
+        function drawWatermark() {
+            if (!watermarkString) return;
+            ctx.save();
+            ctx.font = '14px "Exo 2", Arial';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.textAlign = 'center';
+            let yPosition = GAME_HEIGHT - 15;
+            ctx.fillText(watermarkString, GAME_WIDTH / 2, yPosition);
+            ctx.restore();
+        }
+
+        async function loadAssets() {
+            let promises = [];
+            let assetList = {
+                bg1: ASSETS.BG_IMAGE_1,
+                bg2: ASSETS.BG_IMAGE_2,
+                bg3: ASSETS.BG_IMAGE_3,
+                player: ASSETS.PLAYER_SPRITE,
+                ring: ASSETS.RING,
+                thunder: ASSETS.THUNDER,
+                coin: ASSETS.COIN,
+                fruit: ASSETS.FRUIT,
+                chicken: ASSETS.CHICKEN,
+                cloud: ASSETS.CLOUD,
+                shoe: ASSETS.SHOE,
+                dino: ASSETS.DINO,
+                car: ASSETS.CAR,
+                airplane: ASSETS.AIRPLANE,
+                toilet: ASSETS.TOILET,
+                nuke: ASSETS.NUKE
+            };
+            for (let key in assetList) {
+                promises.push(new Promise((resolve) => {
+                    let img = new Image();
+                    img.crossOrigin = "Anonymous";
+                    img.src = assetList[key];
+                    img.onload = () => {
+                        imageAssets[key] = img;
+                        resolve();
+                    };
+                    img.onerror = () => {
+                        console.error(`Asset Load Failed: ${key}`);
+                        resolve();
+                    };
+                }));
+            }
+            await Promise.all(promises);
+        }
+
+        function handleInput(e) {
+            if (gameState !== 'playing') return;
+            let rect = canvas.getBoundingClientRect();
+            let touchX = e.touches ? e.touches[0].clientX : e.clientX;
+            let gameX = ((touchX - rect.left) / rect.width) * GAME_WIDTH;
+            player.move(gameX);
+        }
+
+        function updateDifficulty() {
+            if (gameTimeInSeconds < 180) {
+                spawnPool = ['ring', 'thunder', 'coin'];
+                spawnInterval = 1500;
+            } else if (gameTimeInSeconds >= 180 && gameTimeInSeconds < 360) {
+                if (lastTimeCheck < 180 && imageAssets.bg2) {
+                    backgroundContainerEl.style.backgroundImage = `url(${imageAssets.bg2.src})`;
+                }
+                spawnPool = ['ring', 'thunder', 'coin', 'fruit', 'chicken', 'cloud'];
+                spawnInterval = 1000;
+            } else if (gameTimeInSeconds >= 360) {
+                if (lastTimeCheck < 360 && imageAssets.bg3) {
+                    backgroundContainerEl.style.backgroundImage = `url(${imageAssets.bg3.src})`;
+                }
+                spawnPool = ['ring', 'thunder', 'coin', 'fruit', 'chicken', 'cloud', 'shoe', 'dino', 'car', 'airplane', 'toilet'];
+                if (gameTimeInSeconds < 420) spawnInterval = 700;
+                else spawnInterval = 500;
+            }
+        }
+
+        function updateScore() {
+            if (gameTimeInSeconds < 420) score = Math.floor((gameTimeInSeconds / 420) * 5000);
+            else if (gameTimeInSeconds < 720) {
+                let timeInPhase = gameTimeInSeconds - 420;
+                score = 5000 + Math.floor((timeInPhase / 300) * 15000);
+            } else {
+                score = 20000;
+                if (gameState === 'playing') triggerWin();
+            }
+            scoreDisplayEl.innerText = `Score: ${score}`;
+        }
+
+        function handleSpawning(currentTime) {
+            if (currentTime - lastSpawnTime > spawnInterval) {
+                lastSpawnTime = currentTime;
+                let type = spawnPool[Math.floor(Math.random() * spawnPool.length)];
+                if (imageAssets[type]) obstacles.push(new Obstacle(type, imageAssets[type]));
+            }
+            if (currentTime - lastNukeSpawnTime > nukeSpawnInterval) {
+                lastNukeSpawnTime = currentTime;
+                if (Math.random() < 0.3 && imageAssets.nuke) {
+                    obstacles.push(new Obstacle('nuke', imageAssets.nuke));
+                }
+            }
+        }
+
+        function checkCollisions() {
+            let padding = 25;
+            for (let i = 0; i < obstacles.length; i++) {
+                let obs = obstacles[i];
+                let p_x = player.x + padding,
+                    p_y = player.y + padding;
+                let p_w = player.width - (padding * 2),
+                    p_h = player.height - (padding * 2);
+                let o_x = obs.x + padding,
+                    o_y = obs.y + padding;
+                let o_w = obs.width - (padding * 2),
+                    o_h = obs.height - (padding * 2);
+                if (p_x < o_x + o_w && p_x + p_w > o_x && p_y < o_y + o_h && p_y + p_h > o_y) {
+                    triggerGameOver();
+                    break;
+                }
+            }
+        }
+
+        function triggerGameOver() {
+            if (gameState !== 'playing') return;
+            gameState = 'gameOver';
+            bgMusicEl.pause();
+            inGameUI.style.display = 'none';
+
+            const vimeoVideoID = ASSETS.GAME_OVER_VIDEO.split('/').pop();
+            const embedSrc = `https://player.vimeo.com/video/${vimeoVideoID}?autoplay=1&muted=1&loop=0&controls=0&title=0&byline=0&portrait=0`;
+
+            vimeoIFrameEl = document.createElement('iframe');
+            vimeoIFrameEl.src = embedSrc;
+            vimeoIFrameEl.width = '100%';
+            vimeoIFrameEl.height = '100%';
+            vimeoIFrameEl.frameBorder = '0';
+            vimeoIFrameEl.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media; web-share';
+            vimeoIFrameEl.title = 'Game Over Video';
+            vimeoIFrameEl.style.zIndex = '25';
+
+            gameOverVideoContainer.appendChild(vimeoIFrameEl);
+            gameOverVideoContainer.style.display = 'block';
+
+            const videoDuration = 5500;
+
+            setTimeout(() => {
+                gameOverVideoContainer.style.display = 'none';
+                if (vimeoIFrameEl) {
+                    gameOverVideoContainer.removeChild(vimeoIFrameEl);
+                    vimeoIFrameEl = null;
+                }
+
+                gameOverScoreBox.style.display = 'block';
+                finalScoreEl.innerText = score;
+
+            }, videoDuration);
+        }
+
+        function triggerWin() {
+            if (gameState !== 'playing') return;
+            gameState = 'win';
+            bgMusicEl.pause();
+            inGameUI.style.display = 'none';
+            gameOverScoreBox.style.display = 'block';
+            finalScoreEl.innerText = "20000 (WIN!)";
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+            player.draw();
+            obstacles.forEach(obs => obs.draw());
+            drawVignette();
+            ctx.fillStyle = 'var(--color-secondary)';
+            ctx.shadowColor = 'var(--color-secondary)';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            drawWatermark();
+        }
+
+        function gameLoop(timestamp) {
+            if (gameState !== 'playing') return;
+            let currentTime = Date.now();
+
+            player.update();
+
+            let newGameTime = Math.floor((currentTime - startTime) / 1000);
+            if (newGameTime !== gameTimeInSeconds) {
+                gameTimeInSeconds = newGameTime;
+                let minutes = Math.floor(gameTimeInSeconds / 60);
+                let seconds = gameTimeInSeconds % 60;
+                timeDisplayEl.innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                updateDifficulty();
+                updateScore();
+                lastTimeCheck = gameTimeInSeconds;
+            }
+            handleSpawning(currentTime);
+            obstacles.forEach(obs => obs.update());
+            obstacles = obstacles.filter(obs => obs.y < GAME_HEIGHT);
+            checkCollisions();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function initGameLogic() {
+            player = new Player();
+            obstacles = [];
+            score = 0;
+            startTime = Date.now();
+            gameTimeInSeconds = -1;
+            lastTimeCheck = -1;
+            gameState = 'playing';
+            mouse = {
+                x: player.x + player.width / 2,
+                y: player.y + player.height / 2
+            };
+
+            const logoText = "Seven7Plus";
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            const deviceType = getDeviceType();
+            watermarkString = `${logoText} | ${deviceType} | ID: ${randomNum}`;
+
+            canvas.addEventListener('mousemove', handleInput);
+            canvas.addEventListener('mousedown', handleInput);
+            canvas.addEventListener('touchmove', handleInput, {
+                passive: true
+            });
+            canvas.addEventListener('touchstart', handleInput, {
+                passive: true
+            });
+
+            retryButton.onclick = () => window.location.reload();
+            contactButton.onclick = () => window.open(ASSETS.CONTACT_US_LINK, '_blank');
+        }
+
+        function startGame() {
+            if (ASSETS.BG_MUSIC.includes('dropbox.com')) {
+                console.warn("WARNING: Using Dropbox for BG_MUSIC will cause slow loading or playback issues. Consider moving to a proper host.");
+            }
+
+            bgMusicEl.src = ASSETS.BG_MUSIC;
+            bgMusicEl.play().catch(e => console.warn("Music failed to play (autoplay blocked?)", e));
+
+            loadingScreenEl.style.opacity = '0';
+            setTimeout(() => {
+                loadingScreenEl.style.display = 'none';
+            }, 500);
+
+            inGameUI.style.display = 'flex';
+
+            initGameLogic();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        async function initLoader() {
+            resizeGame();
+
+            loadingScreenEl.style.display = 'flex';
+
+            try {
+                const bg1 = new Image();
+                bg1.crossOrigin = "Anonymous";
+                bg1.src = ASSETS.BG_IMAGE_1;
+                bg1.onload = () => {
+                    backgroundContainerEl.style.backgroundImage = `url(${ASSETS.BG_IMAGE_1})`;
+                    loadingScreenEl.style.backgroundImage = `url(${ASSETS.BG_IMAGE_1})`;
+                }
+                bg1.onerror = () => {
+                    console.error("BG_IMAGE_1 Load Error!");
+                    loadingScreenEl.style.background = "var(--bg-dark)";
+                }
+            } catch (e) {
+                console.error("BG Image Load Error:", e);
+                loadingScreenEl.style.background = "var(--bg-dark)";
+            }
+
+            tipInterval = setInterval(() => {
+                const line1 = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
+                const line2 = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
+                const line3 = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
+                loadingTextEl.innerHTML = `${line1}<br>${line2}<br>${line3}`;
+            }, 2500);
+
+            await loadAssets();
+
+            clearInterval(tipInterval);
+            spinnerEl.style.display = 'none';
+
+            loadingTextEl.innerHTML = 'Game Ready! Click to Start.';
+
+            startButtonEl.style.display = 'inline-block';
+
+            startButtonEl.onclick = startGame;
+        }
+
+        window.addEventListener('resize', resizeGame);
+
+        window.addEventListener('load', () => {
+            initLoader();
+        });
+    </script>
+</body>
+
+</html>
